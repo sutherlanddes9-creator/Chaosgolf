@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chaos Golf - Stag Edition</title>
+    <style>
+        :root {
+            --neon: #ccff00;
+            --dark: #121212;
+            --accent: #ff3e3e;
+        }
+        body {
+            background-color: var(--dark);
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1 { color: var(--neon); margin: 10px 0; text-transform: uppercase; letter-spacing: 2px; }
+        
+        /* The Wheel Container */
+        #wheel-wrapper {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 20px 0;
+        }
+        #pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid var(--accent);
+            z-index: 10;
+        }
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid var(--neon);
+            position: relative;
+            transition: transform 4s cubic-bezier(0.1, 0, 0.1, 1);
+            background: conic-gradient(
+                #222 0deg 20deg, #333 20deg 40deg, #222 40deg 60deg, #333 60deg 80deg,
+                #222 80deg 100deg, #333 100deg 120deg, #222 120deg 140deg, #333 140deg 160deg,
+                #222 160deg 180deg, #333 180deg 200deg, #222 200deg 220deg, #333 220deg 240deg,
+                #222 240deg 260deg, #333 260deg 280deg, #222 280deg 300deg, #333 300deg 320deg,
+                #222 320deg 340deg, #333 340deg 360deg
+            );
+        }
+        #wheel div {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            padding-top: 15px;
+            font-weight: bold;
+            color: var(--neon);
+            font-size: 1.2rem;
+        }
+
+        /* UI Elements */
+        #status { font-size: 1.1rem; color: #aaa; margin-bottom: 5px; }
+        #result-box {
+            width: 90%;
+            max-width: 400px;
+            min-height: 80px;
+            background: #222;
+            border: 2px solid var(--neon);
+            border-radius: 15px;
+            margin: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        button {
+            background-color: var(--neon);
+            color: black;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(204, 255, 0, 0.4);
+        }
+        button:disabled { background: #555; box-shadow: none; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <h1>Chaos Golf</h1>
+    <div id="status">Ready to play?</div>
+
+    <div id="wheel-wrapper">
+        <div id="pointer"></div>
+        <div id="wheel"></div>
+    </div>
+
+    <div id="result-box" id="rule-display">Spin to see the chaos!</div>
+    
+    <button id="spin-btn" onclick="spinWheel()">SPIN WHEEL</button>
+
+    <script>
+        const rules = [
+            "9-Iron Tee Only",
+            "The Sabotage (Move Opponent 2m)",
+            "Putter Only for 3rd Shot",
+            "The Flamingo (Putt on 1 Leg)",
+            "The Happy Gilmore Drive",
+            "GIR (Miss Green = Buy Round)",
+            "Caddy's Choice (Opponent picks club)",
+            "Putt with Driver or Wood only",
+            "3-Club Limit for this hole",
+            "Iron Only (No Woods/Drivers)",
+            "Hand Grenade (1 Throw allowed)",
+            "The Heckler (Roast their Tee Shot)",
+            "Position Thief (Play from any ball)",
+            "The Gate (Putt through legs)",
+            "5-Driver Length Bump",
+            "The 5-Second Dash (Hurry up!)",
+            "The Boot (Kick Opponent's Ball)",
+            "Club Sabotage (Opponent picks club - No Driver)"
+        ];
+
+        // Create wheel numbers
+        const wheel = document.getElementById('wheel');
+        for (let i = 0; i < 18; i++) {
+            const el = document.createElement('div');
+            el.style.transform = `rotate(${i * 20}deg)`;
+            el.innerText = i + 1;
+            wheel.appendChild(el);
+        }
+
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        function spinWheel() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            document.getElementById('spin-btn').disabled = true;
+            document.getElementById('result-box').innerText = "Spinning...";
+            
+            // Random spin logic
+            const addedRotation = Math.floor(Math.random() * 3600) + 720; 
+            currentRotation += addedRotation;
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+            
+            setTimeout(() => {
+                isSpinning = false;
+                document.getElementById('spin-btn').disabled = false;
+                
+                // Logic to find which rule landed (normalized rotation)
+                const actualDegree = currentRotation % 360;
+                const segmentSize = 20; // 360 / 18
+                const ruleIndex = Math.floor(((360 - actualDegree) % 360) / segmentSize);
+                
+                document.getElementById('result-box').innerText = rules[ruleIndex];
+                document.getElementById('status').innerText = "Chaos Active!";
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
